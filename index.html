@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grant Compliance Dashboard — Houston Community Programs</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+    <style>
+        :root {
+            --bg-primary: #f7f8fc;
+            --bg-card: #ffffff;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --gap: 18px;
+            --radius: 12px;
+
+            --pastel-blue:    #a8c8f8;
+            --pastel-purple:  #c5b8f5;
+            --pastel-green:   #9fd4b8;
+            --pastel-peach:   #f9c6a4;
+            --pastel-pink:    #f5b8d0;
+            --pastel-teal:    #9de0d8;
+            --pastel-yellow:  #f5e2a0;
+            --pastel-lavender:#d5c8f5;
+
+            --header-bg: #4a6fa5;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .dashboard-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: var(--gap);
+        }
+
+        /* Header */
+        .dashboard-header {
+            background: linear-gradient(135deg, #4a6fa5 0%, #6a8fc5 100%);
+            color: #fff;
+            padding: 20px 28px;
+            border-radius: var(--radius);
+            margin-bottom: var(--gap);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            box-shadow: 0 4px 15px rgba(74,111,165,0.25);
+        }
+
+        .header-left h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .header-left .subtitle {
+            font-size: 12px;
+            opacity: 0.75;
+            margin-top: 3px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .filter-group label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            opacity: 0.7;
+        }
+
+        .filter-group select {
+            padding: 6px 28px 6px 10px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 6px;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='rgba(255,255,255,0.7)'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+        }
+
+        .filter-group select option { background: #3a5080; color: #fff; }
+
+        .btn-reset {
+            padding: 7px 14px;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 6px;
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            align-self: flex-end;
+        }
+        .btn-reset:hover { background: rgba(255,255,255,0.25); }
+
+        /* KPI Row */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--gap);
+            margin-bottom: var(--gap);
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            border-top: 4px solid transparent;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.1); }
+
+        .kpi-card:nth-child(1) { border-color: var(--pastel-blue); }
+        .kpi-card:nth-child(2) { border-color: var(--pastel-green); }
+        .kpi-card:nth-child(3) { border-color: var(--pastel-purple); }
+        .kpi-card:nth-child(4) { border-color: var(--pastel-peach); }
+
+        .kpi-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 5px;
+        }
+
+        .kpi-value {
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.1;
+        }
+
+        .kpi-sub {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .kpi-badge {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-green  { background: #c6f6d5; color: #276749; }
+        .badge-yellow { background: #fefcbf; color: #744210; }
+        .badge-red    { background: #fed7d7; color: #822727; }
+        .badge-blue   { background: #bee3f8; color: #1a365d; }
+
+        /* Chart Rows */
+        .chart-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--gap);
+            margin-bottom: var(--gap);
+        }
+
+        .chart-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--gap);
+            margin-bottom: var(--gap);
+        }
+
+        .chart-container {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 16px;
+        }
+
+        .chart-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .chart-caption {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .chart-container canvas { max-height: 280px; }
+
+        /* Table */
+        .table-section {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            margin-bottom: var(--gap);
+            overflow-x: auto;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .table-title {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .table-count {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+
+        .data-table thead th {
+            text-align: left;
+            padding: 9px 12px;
+            border-bottom: 2px solid #edf2f7;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .data-table thead th:hover { color: var(--text-primary); background: #f7fafc; }
+
+        .data-table tbody td {
+            padding: 9px 12px;
+            border-bottom: 1px solid #f0f4f8;
+            vertical-align: middle;
+        }
+
+        .data-table tbody tr:hover { background: #f7fafc; }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+
+        .progress-bar-wrap {
+            background: #edf2f7;
+            border-radius: 10px;
+            height: 7px;
+            width: 90px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .progress-label {
+            display: inline-block;
+            margin-left: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            vertical-align: middle;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-Compliant     { background: #c6f6d5; color: #276749; }
+        .status-At-Risk       { background: #fefcbf; color: #744210; }
+        .status-Pending       { background: #bee3f8; color: #1a365d; }
+        .status-Non-Compliant { background: #fed7d7; color: #822727; }
+
+        /* Footer */
+        .dashboard-footer {
+            text-align: right;
+            font-size: 11px;
+            color: var(--text-secondary);
+            padding: 4px 0 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .kpi-row    { grid-template-columns: repeat(2, 1fr); }
+            .chart-row  { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 700px) {
+            .kpi-row          { grid-template-columns: 1fr 1fr; }
+            .chart-row-2      { grid-template-columns: 1fr; }
+            .dashboard-header { flex-direction: column; align-items: flex-start; }
+        }
+
+        @media print {
+            body { background: white; }
+            .filters, .btn-reset { display: none; }
+            .kpi-card, .chart-container, .table-section {
+                box-shadow: none;
+                border: 1px solid #e2e8f0;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-left">
+            <h1>Grant Compliance Dashboard</h1>
+            <div class="subtitle">Houston Community Programs &nbsp;|&nbsp; Analyst: ROL Y &nbsp;|&nbsp; FY 2024–2025</div>
+        </div>
+        <div class="filters">
+            <div class="filter-group">
+                <label>Agency</label>
+                <select id="f-agency" onchange="applyFilters()">
+                    <option value="all">All Agencies</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Status</label>
+                <select id="f-status" onchange="applyFilters()">
+                    <option value="all">All Statuses</option>
+                    <option value="Compliant">Compliant</option>
+                    <option value="At Risk">At Risk</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Non-Compliant">Non-Compliant</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Quarter</label>
+                <select id="f-quarter" onchange="applyFilters()">
+                    <option value="all">All Quarters</option>
+                    <option value="Q1">Q1 (Oct–Dec 2024)</option>
+                    <option value="Q2">Q2 (Jan–Mar 2025)</option>
+                    <option value="Q3">Q3 (Apr–Jun 2025)</option>
+                    <option value="Q4">Q4 (Jul–Sep 2025)</option>
+                </select>
+            </div>
+            <button class="btn-reset" onclick="resetFilters()">Reset</button>
+        </div>
+    </header>
+
+    <!-- KPIs -->
+    <section class="kpi-row">
+        <div class="kpi-card">
+            <div class="kpi-label">Total Federal Funding</div>
+            <div class="kpi-value" id="kpi-total">—</div>
+            <div class="kpi-sub">Across all active grants</div>
+            <span class="kpi-badge badge-blue" id="kpi-total-badge">—</span>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Compliance Rate</div>
+            <div class="kpi-value" id="kpi-compliance">—</div>
+            <div class="kpi-sub">Grants fully compliant</div>
+            <span class="kpi-badge" id="kpi-compliance-badge">—</span>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Active Grants</div>
+            <div class="kpi-value" id="kpi-grants">—</div>
+            <div class="kpi-sub">Federal + State programs</div>
+            <span class="kpi-badge badge-blue" id="kpi-grants-badge">—</span>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Milestones Met</div>
+            <div class="kpi-value" id="kpi-milestones">—</div>
+            <div class="kpi-sub">On-time deliverables</div>
+            <span class="kpi-badge" id="kpi-milestones-badge">—</span>
+        </div>
+    </section>
+
+    <!-- Charts Row 1 -->
+    <div class="chart-row">
+        <div class="chart-container">
+            <div class="chart-header">
+                <span class="chart-title">Funding by Federal Agency</span>
+                <span class="chart-caption">USD allocated per program</span>
+            </div>
+            <canvas id="barChart"></canvas>
+        </div>
+        <div class="chart-container">
+            <div class="chart-header">
+                <span class="chart-title">Budget by Program Area</span>
+                <span class="chart-caption">% of total</span>
+            </div>
+            <canvas id="donutChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="chart-row-2">
+        <div class="chart-container">
+            <div class="chart-header">
+                <span class="chart-title">Compliance Progress Over Time</span>
+                <span class="chart-caption">Monthly compliance rate %</span>
+            </div>
+            <canvas id="lineChart"></canvas>
+        </div>
+        <div class="chart-container">
+            <div class="chart-header">
+                <span class="chart-title">Milestone Status by Quarter</span>
+                <span class="chart-caption">Met / Pending / Missed</span>
+            </div>
+            <canvas id="stackedBar"></canvas>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-section">
+        <div class="table-header">
+            <span class="table-title">Grant Tracker</span>
+            <span class="table-count" id="table-count"></span>
+        </div>
+        <div id="grant-table"></div>
+    </div>
+
+    <footer class="dashboard-footer">
+        Sample data for demonstration &nbsp;|&nbsp; Last updated: <span id="data-date"></span>
+    </footer>
+</div>
+
+<script>
+// Data
+const GRANTS = [
+  { id:"GR-001", name:"CDBG Housing Rehab Program",          agency:"HUD",  amount:185000, category:"Housing",        status:"Compliant",     quarter:"Q1", progress:92, due:"2025-03-31", milestones_met:8,  milestones_total:9  },
+  { id:"GR-002", name:"Emergency Solutions Grant (ESG)",     agency:"HUD",  amount:72000,  category:"Housing",        status:"Compliant",     quarter:"Q2", progress:88, due:"2025-06-30", milestones_met:7,  milestones_total:8  },
+  { id:"GR-003", name:"HOME Investment Partnerships",        agency:"HUD",  amount:95000,  category:"Housing",        status:"At Risk",       quarter:"Q2", progress:61, due:"2025-06-30", milestones_met:5,  milestones_total:9  },
+  { id:"GR-004", name:"Community Health Center Grant",       agency:"HHS",  amount:110000, category:"Health",         status:"Compliant",     quarter:"Q1", progress:95, due:"2025-02-28", milestones_met:9,  milestones_total:10 },
+  { id:"GR-005", name:"Maternal & Child Health Block",       agency:"HHS",  amount:48000,  category:"Health",         status:"Compliant",     quarter:"Q3", progress:79, due:"2025-09-30", milestones_met:6,  milestones_total:8  },
+  { id:"GR-006", name:"Substance Abuse Prevention (SAMHSA)", agency:"HHS",  amount:35000,  category:"Health",         status:"At Risk",       quarter:"Q3", progress:55, due:"2025-08-15", milestones_met:4,  milestones_total:8  },
+  { id:"GR-007", name:"Title I Educational Support",         agency:"DOE",  amount:62000,  category:"Education",      status:"Compliant",     quarter:"Q1", progress:97, due:"2025-01-31", milestones_met:10, milestones_total:10 },
+  { id:"GR-008", name:"Adult Education & Literacy Act",      agency:"DOE",  amount:28000,  category:"Education",      status:"Pending",       quarter:"Q4", progress:30, due:"2025-12-15", milestones_met:2,  milestones_total:7  },
+  { id:"GR-009", name:"21st Century Community Learning",     agency:"DOE",  amount:41000,  category:"Education",      status:"Compliant",     quarter:"Q2", progress:83, due:"2025-05-31", milestones_met:7,  milestones_total:9  },
+  { id:"GR-010", name:"Second Chance Act Reentry Grant",     agency:"DOJ",  amount:55000,  category:"Community Dev.", status:"Compliant",     quarter:"Q2", progress:90, due:"2025-04-30", milestones_met:8,  milestones_total:9  },
+  { id:"GR-011", name:"Byrne JAG Crime Prevention",          agency:"DOJ",  amount:33000,  category:"Community Dev.", status:"At Risk",       quarter:"Q3", progress:48, due:"2025-07-31", milestones_met:3,  milestones_total:7  },
+  { id:"GR-012", name:"FEMA Hazard Mitigation Grant",        agency:"FEMA", amount:45000,  category:"Infrastructure", status:"Pending",       quarter:"Q4", progress:20, due:"2025-11-30", milestones_met:1,  milestones_total:6  },
+  { id:"GR-013", name:"BRIC Community Resilience Program",   agency:"FEMA", amount:38000,  category:"Infrastructure", status:"Non-Compliant", quarter:"Q1", progress:18, due:"2024-12-31", milestones_met:1,  milestones_total:8  },
+  { id:"GR-014", name:"EDA Economic Adjustment Assistance",  agency:"EDA",  amount:52000,  category:"Economic Dev.",  status:"Compliant",     quarter:"Q2", progress:86, due:"2025-06-15", milestones_met:7,  milestones_total:8  },
+];
+
+const MONTHLY_COMPLIANCE = [
+  { month:"Oct 24", rate:72 },
+  { month:"Nov 24", rate:74 },
+  { month:"Dec 24", rate:78 },
+  { month:"Jan 25", rate:80 },
+  { month:"Feb 25", rate:83 },
+  { month:"Mar 25", rate:85 },
+  { month:"Apr 25", rate:87 },
+  { month:"May 25", rate:88 },
+  { month:"Jun 25", rate:86 },
+];
+
+const MILESTONE_QUARTERS = {
+  labels: ["Q1 (Oct-Dec)", "Q2 (Jan-Mar)", "Q3 (Apr-Jun)", "Q4 (Jul-Sep)"],
+  met:    [22, 27, 18, 3],
+  pending:[4,  5,  9,  9],
+  missed: [2,  1,  2,  0],
+};
+
+const CHART_COLORS = [
+  "#a8c8f8","#c5b8f5","#9fd4b8","#f9c6a4",
+  "#9de0d8","#f5b8d0","#f5e2a0","#d5c8f5"
+];
+
+const PASTEL = {
+  green:"#9fd4b8", yellow:"#f5e2a0", pink:"#f5b8d0"
+};
+
+// State
+let filteredGrants = [...GRANTS];
+let charts = {};
+let sortCol = null, sortDir = "desc";
+
+// Init
+document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("data-date").textContent =
+        new Date().toLocaleDateString("en-US", { year:"numeric", month:"long", day:"numeric" });
+    populateAgencyFilter();
+    applyFilters();
+    buildLineChart();
+    buildStackedBar();
+});
+
+function populateAgencyFilter() {
+    const sel = document.getElementById("f-agency");
+    [...new Set(GRANTS.map(g => g.agency))].sort().forEach(a => {
+        const opt = document.createElement("option");
+        opt.value = a; opt.textContent = a;
+        sel.appendChild(opt);
+    });
+}
+
+// Filters
+function applyFilters() {
+    const agency  = document.getElementById("f-agency").value;
+    const status  = document.getElementById("f-status").value;
+    const quarter = document.getElementById("f-quarter").value;
+
+    filteredGrants = GRANTS.filter(g => {
+        if (agency  !== "all" && g.agency  !== agency)  return false;
+        if (status  !== "all" && g.status  !== status)  return false;
+        if (quarter !== "all" && g.quarter !== quarter) return false;
+        return true;
+    });
+
+    renderKPIs();
+    buildBarChart();
+    buildDonutChart();
+    renderTable(filteredGrants);
+}
+
+function resetFilters() {
+    document.getElementById("f-agency").value  = "all";
+    document.getElementById("f-status").value  = "all";
+    document.getElementById("f-quarter").value = "all";
+    applyFilters();
+}
+
+// KPIs
+function fmt$(v) {
+    if (v >= 1e6) return `$${(v/1e6).toFixed(2)}M`;
+    if (v >= 1e3) return `$${(v/1e3).toFixed(0)}K`;
+    return `$${v}`;
+}
+
+function renderKPIs() {
+    const total     = filteredGrants.reduce((s,g) => s + g.amount, 0);
+    const compliant = filteredGrants.filter(g => g.status === "Compliant").length;
+    const compRate  = filteredGrants.length ? ((compliant / filteredGrants.length) * 100).toFixed(1) : 0;
+    const totalMet  = filteredGrants.reduce((s,g) => s + g.milestones_met, 0);
+    const totalMS   = filteredGrants.reduce((s,g) => s + g.milestones_total, 0);
+    const msRate    = totalMS ? ((totalMet / totalMS) * 100).toFixed(1) : 0;
+
+    document.getElementById("kpi-total").textContent       = fmt$(total);
+    document.getElementById("kpi-total-badge").textContent = `${filteredGrants.length} grant${filteredGrants.length !== 1 ? "s" : ""}`;
+
+    document.getElementById("kpi-compliance").textContent = `${compRate}%`;
+    const cb = document.getElementById("kpi-compliance-badge");
+    cb.textContent = compRate >= 80 ? "On Track" : compRate >= 60 ? "Needs Attention" : "Critical";
+    cb.className   = "kpi-badge " + (compRate >= 80 ? "badge-green" : compRate >= 60 ? "badge-yellow" : "badge-red");
+
+    document.getElementById("kpi-grants").textContent      = filteredGrants.length;
+    document.getElementById("kpi-grants-badge").textContent = `${filteredGrants.filter(g => g.status === "Compliant").length} compliant`;
+
+    document.getElementById("kpi-milestones").textContent = `${totalMet}/${totalMS}`;
+    const mb = document.getElementById("kpi-milestones-badge");
+    mb.textContent = `${msRate}% on time`;
+    mb.className   = "kpi-badge " + (msRate >= 80 ? "badge-green" : msRate >= 60 ? "badge-yellow" : "badge-red");
+}
+
+// Bar Chart
+function buildBarChart() {
+    const agMap = {};
+    filteredGrants.forEach(g => { agMap[g.agency] = (agMap[g.agency] || 0) + g.amount; });
+    const labels = Object.keys(agMap).sort((a,b) => agMap[b] - agMap[a]);
+    const data   = labels.map(a => agMap[a]);
+    const colors = labels.map((_, i) => CHART_COLORS[i % CHART_COLORS.length]);
+
+    if (charts.bar) {
+        charts.bar.data.labels = labels;
+        charts.bar.data.datasets[0].data = data;
+        charts.bar.data.datasets[0].backgroundColor = colors;
+        charts.bar.update("none");
+        return;
+    }
+
+    charts.bar = new Chart(document.getElementById("barChart").getContext("2d"), {
+        type: "bar",
+        data: { labels, datasets: [{ label:"Funding", data, backgroundColor: colors, borderRadius: 6, borderSkipped: false }] },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: ctx => ` ${fmt$(ctx.parsed.y)}` } }
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { color:"#718096", font:{ size:11 } } },
+                y: { beginAtZero: true, grid: { color:"#edf2f7" }, ticks: { color:"#718096", font:{ size:11 }, callback: v => fmt$(v) } }
+            }
+        }
+    });
+}
+
+// Donut Chart
+function buildDonutChart() {
+    const catMap = {};
+    filteredGrants.forEach(g => { catMap[g.category] = (catMap[g.category] || 0) + g.amount; });
+    const labels = Object.keys(catMap);
+    const data   = labels.map(c => catMap[c]);
+
+    if (charts.donut) {
+        charts.donut.data.labels = labels;
+        charts.donut.data.datasets[0].data = data;
+        charts.donut.update("none");
+        return;
+    }
+
+    charts.donut = new Chart(document.getElementById("donutChart").getContext("2d"), {
+        type: "doughnut",
+        data: { labels, datasets: [{ data, backgroundColor: CHART_COLORS, borderColor:"#ffffff", borderWidth:3, hoverOffset:6 }] },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "62%",
+            plugins: {
+                legend: { position:"right", labels: { usePointStyle:true, padding:14, font:{ size:11 }, color:"#4a5568" } },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => {
+                            const tot = ctx.dataset.data.reduce((a,b) => a+b, 0);
+                            return ` ${fmt$(ctx.parsed)}  (${((ctx.parsed/tot)*100).toFixed(1)}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Line Chart
+function buildLineChart() {
+    charts.line = new Chart(document.getElementById("lineChart").getContext("2d"), {
+        type: "line",
+        data: {
+            labels: MONTHLY_COMPLIANCE.map(d => d.month),
+            datasets: [{
+                label: "Compliance Rate",
+                data: MONTHLY_COMPLIANCE.map(d => d.rate),
+                borderColor: "#7bb3f0",
+                backgroundColor: "rgba(168,200,248,0.18)",
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4,
+                pointHoverRadius: 7,
+                pointBackgroundColor: "#7bb3f0",
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: ctx => ` Compliance: ${ctx.parsed.y}%` } }
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { color:"#718096", font:{ size:11 } } },
+                y: { min:60, max:100, grid: { color:"#edf2f7" }, ticks: { color:"#718096", font:{ size:11 }, callback: v => v + "%" } }
+            }
+        }
+    });
+}
+
+// Stacked Bar
+function buildStackedBar() {
+    charts.stacked = new Chart(document.getElementById("stackedBar").getContext("2d"), {
+        type: "bar",
+        data: {
+            labels: MILESTONE_QUARTERS.labels,
+            datasets: [
+                { label:"Met",     data: MILESTONE_QUARTERS.met,     backgroundColor: PASTEL.green,  borderRadius:4, borderSkipped:false },
+                { label:"Pending", data: MILESTONE_QUARTERS.pending, backgroundColor: PASTEL.yellow, borderRadius:0 },
+                { label:"Missed",  data: MILESTONE_QUARTERS.missed,  backgroundColor: PASTEL.pink,   borderRadius:0 }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position:"top", labels: { usePointStyle:true, font:{ size:11 }, color:"#4a5568", padding:14 } }
+            },
+            scales: {
+                x: { stacked:true, grid:{ display:false }, ticks:{ color:"#718096", font:{ size:11 } } },
+                y: { stacked:true, grid:{ color:"#edf2f7" }, ticks:{ color:"#718096", font:{ size:11 } } }
+            }
+        }
+    });
+}
+
+// Table
+const COLUMNS = [
+    { field:"id",       label:"ID"           },
+    { field:"name",     label:"Grant Name"   },
+    { field:"agency",   label:"Agency"       },
+    { field:"amount",   label:"Amount"       },
+    { field:"category", label:"Program Area" },
+    { field:"status",   label:"Status"       },
+    { field:"quarter",  label:"Quarter"      },
+    { field:"progress", label:"Progress"     },
+    { field:"due",      label:"Due Date"     },
+];
+
+function renderTable(data) {
+    const sorted = doSort([...data]);
+    document.getElementById("table-count").textContent =
+        `${sorted.length} grant${sorted.length !== 1 ? "s" : ""} shown`;
+
+    const arrows = { asc:"▲", desc:"▼" };
+    let html = `<table class="data-table"><thead><tr>`;
+    COLUMNS.forEach(col => {
+        const arrow = sortCol === col.field ? ` ${arrows[sortDir]}` : "";
+        html += `<th onclick="handleSort('${col.field}')">${col.label}${arrow}</th>`;
+    });
+    html += `</tr></thead><tbody>`;
+
+    sorted.forEach(g => {
+        const statusClass = `status-${g.status.replace(/\s+/g, "-")}`;
+        const pColor = g.progress >= 80 ? "#68d391" : g.progress >= 50 ? "#f6e05e" : "#fc8181";
+        html += `<tr>
+            <td style="font-weight:600;color:#718096">${g.id}</td>
+            <td style="max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${g.name}">${g.name}</td>
+            <td><span style="background:#edf2f7;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">${g.agency}</span></td>
+            <td style="font-weight:600">${fmt$(g.amount)}</td>
+            <td>${g.category}</td>
+            <td><span class="status-pill ${statusClass}">${g.status}</span></td>
+            <td>${g.quarter}</td>
+            <td>
+                <span class="progress-bar-wrap">
+                    <span class="progress-bar-fill" style="width:${g.progress}%;background:${pColor}"></span>
+                </span>
+                <span class="progress-label">${g.progress}%</span>
+            </td>
+            <td style="white-space:nowrap">${g.due}</td>
+        </tr>`;
+    });
+
+    html += `</tbody></table>`;
+    document.getElementById("grant-table").innerHTML = html;
+}
+
+function doSort(data) {
+    if (!sortCol) return data;
+    return data.sort((a,b) => {
+        let av = a[sortCol], bv = b[sortCol];
+        if (typeof av === "string") { av = av.toLowerCase(); bv = bv.toLowerCase(); }
+        const cmp = av < bv ? -1 : av > bv ? 1 : 0;
+        return sortDir === "asc" ? cmp : -cmp;
+    });
+}
+
+function handleSort(field) {
+    sortDir = sortCol === field ? (sortDir === "asc" ? "desc" : "asc") : "desc";
+    sortCol = field;
+    renderTable(filteredGrants);
+}
+</script>
+</body>
+</html>
